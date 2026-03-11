@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – Bảng Tổng Hợp Dữ Liệu Khảo Sát 26/3</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --green: #00C853;
+  --green2: #69F0AE;
+  --blue: #2979FF;
+  --orange: #FF6D00;
+  --pink: #F50057;
+  --yellow: #FFD600;
+  --black: #0A0A0A;
+  --card: #13171F;
+  --card2: #1A1F2B;
+  --border: rgba(255,255,255,0.07);
+  --text: #F0F2F5;
+  --muted: #7B8599;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--black);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* BG */
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(0,200,83,0.07) 0%, transparent 70%);
+}
+
+.wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:40px 24px 80px; }
+
+/* HEADER */
+.header { text-align:center; margin-bottom:48px; }
+.header .tag {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(0,200,83,0.1); border:1px solid rgba(0,200,83,0.25);
+  color:var(--green); font-size:11px; font-weight:600; letter-spacing:2px;
+  text-transform:uppercase; padding:6px 18px; border-radius:100px; margin-bottom:20px;
+}
+.header h1 {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:clamp(36px,6vw,64px); letter-spacing:2px; line-height:1;
+  margin-bottom:10px;
+}
+.header h1 span { color:var(--green); }
+.header p { color:var(--muted); font-size:14px; line-height:1.7; }
+
+/* SYNC BAR */
+.sync-bar {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:16px 22px; margin-bottom:32px;
+}
+.sync-info { display:flex; align-items:center; gap:10px; }
+.sync-dot { width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.sync-text { font-size:13px; color:var(--muted); }
+.sync-text strong { color:var(--text); }
+.btn-sync {
+  background:rgba(0,200,83,0.1); border:1px solid rgba(0,200,83,0.25);
+  color:var(--green); padding:9px 22px; border-radius:100px;
+  font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600;
+  cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:7px;
+}
+.btn-sync:hover { background:rgba(0,200,83,0.2); }
+.btn-sync.loading { opacity:0.6; pointer-events:none; }
+
+/* STATS ROW */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+@media(max-width:700px){ .stats-row{ grid-template-columns:repeat(2,1fr); } }
+
+.stat-card {
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:20px 18px; text-align:center; transition:border-color 0.2s;
+}
+.stat-card:hover { border-color:rgba(0,200,83,0.2); }
+.stat-card .val {
+  font-family:'Bebas Neue',sans-serif; font-size:42px; letter-spacing:1px;
+  line-height:1; margin-bottom:4px;
+}
+.stat-card .lbl { font-size:12px; color:var(--muted); letter-spacing:0.5px; }
+.c-green { color:var(--green); }
+.c-blue  { color:#64B5F6; }
+.c-yellow{ color:var(--yellow); }
+.c-pink  { color:#FF80AB; }
+
+/* CHARTS GRID */
+.charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+.charts-grid.wide { grid-template-columns:1fr; }
+@media(max-width:700px){ .charts-grid{ grid-template-columns:1fr; } }
+
+.chart-card {
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  padding:24px; transition:border-color 0.2s;
+}
+.chart-card:hover { border-color:rgba(255,255,255,0.12); }
+.chart-title {
+  font-size:13px; font-weight:600; color:var(--muted);
+  text-transform:uppercase; letter-spacing:1.5px; margin-bottom:20px;
+  display:flex; align-items:center; gap:8px;
+}
+.chart-title::before { content:''; width:3px; height:14px; background:var(--green); border-radius:2px; flex-shrink:0; }
+.chart-wrap { position:relative; height:220px; }
+.chart-wrap.tall { height:260px; }
+
+/* TABLE */
+.table-section { margin-top:18px; }
+.table-card {
+  background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden;
+}
+.table-header {
+  padding:20px 24px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.table-header .chart-title { margin:0; }
+.btn-export {
+  background:rgba(255,214,0,0.1); border:1px solid rgba(255,214,0,0.25);
+  color:var(--yellow); padding:8px 18px; border-radius:100px;
+  font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s;
+  font-family:'DM Sans',sans-serif;
+}
+.btn-export:hover { background:rgba(255,214,0,0.2); }
+
+.tbl-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead tr { background:rgba(255,255,255,0.03); }
+th {
+  padding:13px 16px; text-align:left; color:var(--muted);
+  font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+  border-bottom:1px solid var(--border); white-space:nowrap;
+}
+td {
+  padding:13px 16px; border-bottom:1px solid rgba(255,255,255,0.04);
+  color:var(--text); vertical-align:middle;
+}
+tbody tr:hover { background:rgba(255,255,255,0.02); }
+tbody tr:last-child td { border-bottom:none; }
+.badge {
+  display:inline-block; padding:3px 10px; border-radius:100px;
+  font-size:11px; font-weight:600;
+}
+.badge-green { background:rgba(0,200,83,0.15); color:var(--green); }
+.badge-blue  { background:rgba(41,121,255,0.15); color:#64B5F6; }
+.badge-yellow{ background:rgba(255,214,0,0.15); color:var(--yellow); }
+.badge-pink  { background:rgba(245,0,87,0.15); color:#FF80AB; }
+
+/* EMPTY / LOADING */
+.empty-state {
+  text-align:center; padding:60px 24px; color:var(--muted);
+}
+.empty-state .icon { font-size:48px; margin-bottom:16px; display:block; }
+.empty-state p { font-size:14px; line-height:1.7; }
+
+/* PRINT */
+@media print {
+  body { background:white; color:#000; }
+  .btn-sync, .btn-export, .sync-bar { display:none; }
+  .chart-card, .table-card, .stat-card { border:1px solid #ddd; background:white; }
+  .chart-title, .stat-card .lbl { color:#555; }
+  .stat-card .val { color:#000; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="tag">⚽ Mục 5.2 – Bảng Tổng Hợp Dữ Liệu</div>
+    <h1>KẾT QUẢ KHẢO SÁT<br><span>GIẢI BÓNG ĐÁ 26/3</span></h1>
+    <p>Lớp DHOT19A · Môn Kỹ Năng Làm Việc Nhóm · Tự động cập nhật từ Google Sheets</p>
+  </div>
+
+  <!-- SYNC BAR -->
+  <div class="sync-bar">
+    <div class="sync-info">
+      <div class="sync-dot"></div>
+      <div class="sync-text">Lần cập nhật cuối: <strong id="lastSync">--</strong></div>
+    </div>
+    <button class="btn-sync" id="syncBtn" onclick="loadData()">
+      <span>↻</span> Tải dữ liệu mới
+    </button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="val c-green" id="statTotal">0</div><div class="lbl">Tổng phản hồi</div></div>
+    <div class="stat-card"><div class="val c-blue" id="statPlayer">0</div><div class="lbl">Muốn thi đấu</div></div>
+    <div class="stat-card"><div class="val c-yellow" id="statContribute">0%</div><div class="lbl">Sẵn sàng đóng góp</div></div>
+    <div class="stat-card"><div class="val c-pink" id="statInterest">0%</div><div class="lbl">Rất quan tâm</div></div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Mức độ quan tâm</div>
+      <div class="chart-wrap"><canvas id="chartInterest"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Vai trò tham gia</div>
+      <div class="chart-wrap"><canvas id="chartRole"></canvas></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Thời gian tổ chức</div>
+      <div class="chart-wrap"><canvas id="chartTime"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Hình thức thi đấu</div>
+      <div class="chart-wrap"><canvas id="chartFormat"></canvas></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 3 -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Vị trí thi đấu</div>
+      <div class="chart-wrap"><canvas id="chartPosition"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Mức đóng góp</div>
+      <div class="chart-wrap"><canvas id="chartAmount"></canvas></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 4 -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Thời lượng mỗi trận</div>
+      <div class="chart-wrap"><canvas id="chartDuration"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Sẵn sàng đóng góp</div>
+      <div class="chart-wrap"><canvas id="chartContribute"></canvas></div>
+    </div>
+  </div>
+
+  <!-- DATA TABLE -->
+  <div class="table-section">
+    <div class="table-card">
+      <div class="table-header">
+        <div class="chart-title" style="margin:0">Danh sách phản hồi chi tiết</div>
+        <button class="btn-export" onclick="exportCSV()">⬇ Xuất CSV</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Thời gian</th>
+              <th>Họ tên</th>
+              <th>Quan tâm</th>
+              <th>Vai trò</th>
+              <th>Vị trí</th>
+              <th>Giờ tổ chức</th>
+              <th>Thời lượng</th>
+              <th>Hình thức</th>
+              <th>Đóng góp</th>
+              <th>Mức đóng</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="11"><div class="empty-state"><span class="icon">📊</span><p>Nhấn <strong>"Tải dữ liệu mới"</strong> để xem kết quả khảo sát</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==================== CONFIG ====================
+const SHEET_ID = '1zPb6dY9IerlxCYziH7IKyQ3wJei7ehF5GPL8p-PxkRE';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby5GYHXfLb5QJztoWeDkn_ei3rgtv4aQhF6USbpj0E5S702kOyqSW0UL_Y2MKHHcwnxvA/exec';
+
+// ==================== CHART INSTANCES ====================
+const charts = {};
+let allData = [];
+
+const COLORS = ['#00C853','#2979FF','#FFD600','#FF6D00','#F50057','#AA00FF','#00B0FF','#76FF03'];
+const CHART_DEFAULTS = {
+  plugins: { legend: { labels: { color:'#8B95A8', font:{ family:'DM Sans', size:12 }, boxWidth:12, padding:16 } } },
+  scales: {
+    x: { ticks:{ color:'#8B95A8', font:{family:'DM Sans',size:11} }, grid:{ color:'rgba(255,255,255,0.05)' } },
+    y: { ticks:{ color:'#8B95A8', font:{family:'DM Sans',size:11}, stepSize:1 }, grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true }
+  }
+};
+
+// ==================== LOAD DATA ====================
+async function loadData() {
+  const btn = document.getElementById('syncBtn');
+  btn.classList.add('loading');
+  btn.querySelector('span').style.animation = 'spin 1s linear infinite';
+
+  try {
+    // Dùng Google Sheets CSV export (public)
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+    const res = await fetch(url);
+    const csv = await res.text();
+    const rows = parseCSV(csv);
+
+    if (rows.length <= 1) {
+      showEmpty();
+    } else {
+      allData = rows.slice(1).filter(r => r[1]); // bỏ header, lọc dòng có tên
+      renderAll(allData);
+      document.getElementById('lastSync').textContent = new Date().toLocaleTimeString('vi-VN');
+    }
+  } catch(err) {
+    // Fallback: dùng demo data nếu chưa có dữ liệu thật
+    console.log('Dùng dữ liệu demo:', err);
+    allData = getDemoData();
+    renderAll(allData);
+    document.getElementById('lastSync').textContent = 'Demo data';
+  }
+
+  btn.classList.remove('loading');
+}
+
+function parseCSV(text) {
+  return text.trim().split('\n').map(line => {
+    const result = [];
+    let cur = '', inQ = false;
+    for (let c of line) {
+      if (c === '"') inQ = !inQ;
+      else if (c === ',' && !inQ) { result.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    result.push(cur.trim());
+    return result;
+  });
+}
+
+function count(data, col) {
+  const map = {};
+  data.forEach(r => {
+    const v = (r[col] || '').trim();
+    if (v) map[v] = (map[v] || 0) + 1;
+  });
+  return map;
+}
+
+// ==================== RENDER ALL ====================
+function renderAll(data) {
+  renderStats(data);
+  renderChart('chartInterest', 'doughnut', count(data, 2), 'Mức độ quan tâm');
+  renderChart('chartRole',     'bar',      count(data, 3), 'Vai trò');
+  renderChart('chartTime',     'bar',      count(data, 5), 'Thời gian');
+  renderChart('chartFormat',   'doughnut', count(data, 7), 'Hình thức');
+  renderChart('chartPosition', 'bar',      count(data, 4), 'Vị trí');
+  renderChart('chartAmount',   'bar',      count(data, 9), 'Mức đóng');
+  renderChart('chartDuration', 'bar',      count(data, 6), 'Thời lượng');
+  renderChart('chartContribute','doughnut',count(data, 8), 'Đóng góp');
+  renderTable(data);
+}
+
+// ==================== STATS ====================
+function renderStats(data) {
+  const total = data.length;
+  document.getElementById('statTotal').textContent = total;
+
+  const players = data.filter(r => (r[3]||'').includes('Cầu thủ')).length;
+  document.getElementById('statPlayer').textContent = players;
+
+  const contrib = data.filter(r => (r[8]||'').includes('Có')).length;
+  document.getElementById('statContribute').textContent = total ? Math.round(contrib/total*100)+'%' : '0%';
+
+  const interest = data.filter(r => (r[2]||'').includes('Rất')).length;
+  document.getElementById('statInterest').textContent = total ? Math.round(interest/total*100)+'%' : '0%';
+}
+
+// ==================== CHARTS ====================
+function renderChart(id, type, countMap, label) {
+  const labels = Object.keys(countMap);
+  const values = Object.values(countMap);
+  if (charts[id]) charts[id].destroy();
+
+  const ctx = document.getElementById(id).getContext('2d');
+  const isDoughnut = type === 'doughnut';
+
+  charts[id] = new Chart(ctx, {
+    type,
+    data: {
+      labels,
+      datasets: [{
+        label,
+        data: values,
+        backgroundColor: COLORS.slice(0, labels.length).map(c => c + (isDoughnut ? 'DD' : '99')),
+        borderColor: COLORS.slice(0, labels.length),
+        borderWidth: isDoughnut ? 2 : 1.5,
+        borderRadius: isDoughnut ? 0 : 6,
+        hoverOffset: isDoughnut ? 8 : 0,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: isDoughnut,
+          position: 'bottom',
+          labels: { color:'#8B95A8', font:{family:'DM Sans',size:11}, boxWidth:10, padding:14 }
+        },
+        tooltip: {
+          backgroundColor:'#1A1F2B',
+          borderColor:'rgba(255,255,255,0.1)',
+          borderWidth:1,
+          titleColor:'#F0F2F5',
+          bodyColor:'#8B95A8',
+          callbacks: {
+            label: ctx => ` ${ctx.parsed.y ?? ctx.parsed} người`
+          }
+        }
+      },
+      scales: isDoughnut ? {} : {
+        x: { ticks:{color:'#8B95A8',font:{family:'DM Sans',size:11},maxRotation:30}, grid:{color:'rgba(255,255,255,0.04)'} },
+        y: { ticks:{color:'#8B95A8',font:{family:'DM Sans',size:11},stepSize:1}, grid:{color:'rgba(255,255,255,0.04)'}, beginAtZero:true }
+      }
+    }
+  });
+}
+
+// ==================== TABLE ====================
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  if (!data.length) { showEmpty(); return; }
+
+  const roleBadge = r => {
+    if ((r||'').includes('Cầu thủ')) return 'badge-green';
+    if ((r||'').includes('Cổ động')) return 'badge-blue';
+    return 'badge-pink';
+  };
+
+  tbody.innerHTML = data.map((r, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="color:var(--muted);white-space:nowrap">${formatDate(r[0])}</td>
+      <td><strong>${r[1]||''}</strong></td>
+      <td>${r[2]||'–'}</td>
+      <td><span class="badge ${roleBadge(r[3])}">${r[3]||'–'}</span></td>
+      <td>${r[4]||'–'}</td>
+      <td>${r[5]||'–'}</td>
+      <td>${r[6]||'–'}</td>
+      <td>${r[7]||'–'}</td>
+      <td><span class="badge ${(r[8]||'').includes('Có') ? 'badge-green':'badge-pink'}">${r[8]||'–'}</span></td>
+      <td>${r[9]||'–'}</td>
+    </tr>
+  `).join('');
+}
+
+function formatDate(str) {
+  if (!str) return '–';
+  try {
+    const d = new Date(str);
+    return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit'});
+  } catch { return str; }
+}
+
+function showEmpty() {
+  document.getElementById('tableBody').innerHTML = `
+    <tr><td colspan="11"><div class="empty-state">
+      <span class="icon">📭</span>
+      <p>Chưa có dữ liệu. Hãy chia sẻ form khảo sát cho cả lớp điền nhé!</p>
+    </div></td></tr>`;
+}
+
+// ==================== EXPORT CSV ====================
+function exportCSV() {
+  if (!allData.length) return alert('Chưa có dữ liệu để xuất!');
+  const headers = ['STT','Thời gian','Họ tên','Quan tâm','Vai trò','Vị trí','Giờ tổ chức','Thời lượng','Hình thức','Đóng góp','Mức đóng'];
+  const rows = allData.map((r,i) => [i+1,...r.slice(0,10)].join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'khao_sat_bong_da_26_3.csv';
+  a.click();
+}
+
+// ==================== DEMO DATA ====================
+function getDemoData() {
+  return [
+    [new Date().toISOString(), 'Nguyễn Văn A', 'Rất quan tâm 🔥', '⚽ Cầu thủ thi đấu', '🔴 Tiền đạo', '🌅 Buổi sáng', '⏱ 30 phút', '🏟️ Vòng bảng + loại trực tiếp', '✅ Có', '50.000đ'],
+    [new Date().toISOString(), 'Trần Thị B',   'Quan tâm',         '📣 Cổ động viên',   '🟡 Tiền vệ',  '☀️ Buổi chiều','⏱ 20 phút', '⚡ Đấu loại trực tiếp',             '✅ Có', '30.000đ'],
+    [new Date().toISOString(), 'Lê Hoàng C',   'Rất quan tâm 🔥', '⚽ Cầu thủ thi đấu', '🔵 Hậu vệ',  '🌅 Buổi sáng', '⏱ 30 phút', '🔄 Đấu vòng tròn',                  '❌ Không','20.000đ'],
+    [new Date().toISOString(), 'Phạm Thị D',   'Bình thường',      '📣 Cổ động viên',   '🟢 Thủ môn', '🌙 Buổi tối',  '⏱ 40 phút', '🏟️ Vòng bảng + loại trực tiếp',    '✅ Có', '100.000đ'],
+    [new Date().toISOString(), 'Hoàng Văn E',  'Rất quan tâm 🔥', '⚽ Cầu thủ thi đấu', '🔴 Tiền đạo','☀️ Buổi chiều','⏱ 30 phút', '⚡ Đấu loại trực tiếp',             '✅ Có', '50.000đ'],
+  ];
+}
+
+// ==================== INIT ====================
+loadData();
+</script>
+</body>
+</html>

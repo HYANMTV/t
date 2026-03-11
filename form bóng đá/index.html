@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giải Bóng Đá Sinh Viên 26/3</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #00C853;
+  --green-dark: #00A846;
+  --black: #0A0A0A;
+  --card: #181C23;
+  --border: rgba(255,255,255,0.08);
+  --text: #F0F2F5;
+  --muted: #8B95A8;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--black);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-field {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.bg-field::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0,200,83,0.05) 0%, transparent 40%),
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,200,83,0.13) 0%, transparent 70%);
+}
+.field-lines {
+  position: absolute; inset: 0; opacity: 0.035;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(255,255,255,0.7) 80px),
+    repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(255,255,255,0.7) 80px);
+}
+
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 680px; margin: 0 auto;
+  padding: 0 20px 80px;
+}
+
+/* HERO */
+.hero {
+  padding: 60px 0 48px; text-align: center;
+  animation: fadeDown 0.7s ease both;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,200,83,0.12);
+  border: 1px solid rgba(0,200,83,0.3);
+  color: var(--green);
+  font-size: 11px; font-weight: 600; letter-spacing: 2.5px;
+  text-transform: uppercase; padding: 7px 18px; border-radius: 100px; margin-bottom: 28px;
+}
+.hero-badge::before { content: '⚽'; font-size: 13px; }
+
+.hero h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 10vw, 88px);
+  line-height: 0.92; letter-spacing: 2px; margin-bottom: 6px;
+}
+.hero h1 .line1 { color: var(--text); display: block; }
+.hero h1 .line2 { color: var(--green); display: block; }
+.hero h1 .line3 { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,0.18); display: block; }
+
+.hero-sub {
+  margin-top: 22px; font-size: 14px; color: var(--muted);
+  letter-spacing: 0.3px; line-height: 1.7;
+}
+.hero-sub strong { color: var(--text); font-weight: 500; }
+
+.hero-divider {
+  display: flex; align-items: center; gap: 14px; margin: 32px 0;
+}
+.hero-divider::before, .hero-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.hero-divider span { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+/* CARDS */
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px; margin-bottom: 14px;
+  transition: border-color 0.25s, transform 0.2s;
+  animation: fadeUp 0.5s ease both;
+}
+.q-card:hover { border-color: rgba(0,200,83,0.2); transform: translateY(-1px); }
+
+.q-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 11px; letter-spacing: 2.5px; color: var(--green);
+  text-transform: uppercase; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.q-num::after { content: ''; flex: 1; height: 1px; background: rgba(0,200,83,0.15); }
+
+.q-label {
+  font-size: 16px; font-weight: 500; color: var(--text); margin-bottom: 22px; line-height: 1.5;
+}
+.q-label .req { color: #FF5252; margin-left: 4px; font-size: 14px; }
+
+/* INPUT */
+.field-input {
+  width: 100%; background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.1); border-radius: 10px;
+  padding: 14px 18px; font-size: 15px; font-family: 'DM Sans', sans-serif;
+  color: var(--text); outline: none; transition: border-color 0.2s, background 0.2s;
+}
+.field-input:focus { border-color: var(--green); background: rgba(0,200,83,0.04); }
+.field-input::placeholder { color: var(--muted); }
+
+/* OPTIONS */
+.options { display: flex; flex-direction: column; gap: 8px; }
+.options.row { flex-direction: row; flex-wrap: wrap; gap: 10px; }
+
+.opt {
+  display: flex; align-items: center; gap: 13px;
+  padding: 13px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1.5px solid rgba(255,255,255,0.07);
+  border-radius: 10px; cursor: pointer;
+  transition: all 0.18s; user-select: none;
+}
+.opt:hover { background: rgba(0,200,83,0.06); border-color: rgba(0,200,83,0.3); }
+.opt.selected { background: rgba(0,200,83,0.1); border-color: var(--green); }
+.opt input { display: none; }
+
+.opt-dot {
+  width: 20px; height: 20px;
+  border: 2px solid rgba(255,255,255,0.2); border-radius: 50%;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s;
+}
+.opt.selected .opt-dot { border-color: var(--green); background: var(--green); }
+.opt.selected .opt-dot::after {
+  content: ''; width: 8px; height: 8px;
+  background: white; border-radius: 50%;
+}
+
+.opt-text { font-size: 14px; color: var(--text); font-weight: 400; }
+.opt.selected .opt-text { font-weight: 500; color: #fff; }
+
+.clear-link {
+  margin-top: 10px; background: none; border: none;
+  color: var(--muted); font-size: 12px; font-family: 'DM Sans', sans-serif;
+  cursor: pointer; padding: 4px 0; text-decoration: underline;
+  display: none; transition: color 0.15s;
+}
+.clear-link:hover { color: var(--green); }
+.clear-link.show { display: inline-block; }
+
+/* SUBMIT */
+.submit-wrap { margin-top: 28px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+.btn-submit {
+  background: var(--green); color: var(--black); border: none;
+  padding: 15px 40px; border-radius: 100px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1.5px;
+  cursor: pointer; transition: all 0.22s;
+  box-shadow: 0 0 0 0 rgba(0,200,83,0.4);
+  position: relative; overflow: hidden;
+}
+.btn-submit::before {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: 0; height: 0; background: rgba(255,255,255,0.2); border-radius: 50%;
+  transform: translate(-50%,-50%); transition: width 0.4s, height 0.4s;
+}
+.btn-submit:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,200,83,0.35); }
+.btn-submit:hover::before { width: 300px; height: 300px; }
+.btn-submit:active { transform: translateY(0); }
+
+.btn-clear {
+  background: none; border: 1px solid var(--border);
+  color: var(--muted); padding: 14px 24px; border-radius: 100px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-clear:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+.submit-note { width: 100%; font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+
+/* SUCCESS */
+.success {
+  display: none; text-align: center; padding: 80px 32px;
+  animation: fadeUp 0.5s ease both;
+}
+.success-ball { font-size: 72px; display: block; margin-bottom: 24px; animation: bounce 1s ease infinite; }
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.success h2 {
+  font-family: 'Bebas Neue', sans-serif; font-size: 48px;
+  letter-spacing: 2px; color: var(--green); margin-bottom: 12px;
+}
+.success p { font-size: 15px; color: var(--muted); line-height: 1.8; max-width: 380px; margin: 0 auto 28px; }
+.btn-again {
+  background: transparent; border: 1.5px solid var(--green); color: var(--green);
+  padding: 13px 32px; border-radius: 100px; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+}
+.btn-again:hover { background: rgba(0,200,83,0.1); }
+
+.footer { text-align: center; font-size: 12px; color: rgba(255,255,255,0.2); padding-top: 32px; line-height: 2; }
+
+@keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+.q-card:nth-child(1){animation-delay:.05s}.q-card:nth-child(2){animation-delay:.1s}
+.q-card:nth-child(3){animation-delay:.15s}.q-card:nth-child(4){animation-delay:.2s}
+.q-card:nth-child(5){animation-delay:.25s}.q-card:nth-child(6){animation-delay:.3s}
+.q-card:nth-child(7){animation-delay:.35s}.q-card:nth-child(8){animation-delay:.4s}
+.q-card:nth-child(9){animation-delay:.45s}
+
+@media(max-width:520px){
+  .hero h1{font-size:56px;}
+  .q-card{padding:22px 18px;}
+  .options.row .opt{flex:1 1 40%;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-field"><div class="field-lines"></div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge">Đoàn TNCS HCM · DHOT19A</div>
+    <h1>
+      <span class="line1">GIẢI BÓNG ĐÁ</span>
+      <span class="line2">SINH VIÊN</span>
+      <span class="line3">26/3</span>
+    </h1>
+    <p class="hero-sub">
+      Khảo sát ý kiến về <strong>Giải bóng đá 26/3 – Lớp DHOT19A</strong><br>
+      Chỉ mất 2 phút · Giúp nhóm tổ chức tốt hơn 🏆
+    </p>
+    <div class="hero-divider"><span>Bắt đầu khảo sát</span></div>
+  </div>
+
+  <form id="mainForm">
+    <div class="q-card">
+      <div class="q-num">Câu 01</div>
+      <div class="q-label">Họ và tên <span class="req">*</span></div>
+      <input type="text" class="field-input" id="q1input" placeholder="Nhập họ và tên của bạn..." required>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Câu 02</div>
+      <div class="q-label">Bạn có quan tâm đến giải bóng đá 26/3 của lớp không?</div>
+      <div class="options" id="opts-q2">
+        <label class="opt" onclick="selectOpt(this,'q2')"><input type="radio" name="q2"><div class="opt-dot"></div><span class="opt-text">Rất quan tâm 🔥</span></label>
+        <label class="opt" onclick="selectOpt(this,'q2')"><input type="radio" name="q2"><div class="opt-dot"></div><span class="opt-text">Quan tâm</span></label>
+        <label class="opt" onclick="selectOpt(this,'q2')"><input type="radio" name="q2"><div class="opt-dot"></div><span class="opt-text">Bình thường</span></label>
+        <label class="opt" onclick="selectOpt(this,'q2')"><input type="radio" name="q2"><div class="opt-dot"></div><span class="opt-text">Không quan tâm</span></label>
+      </div>
+      <button type="button" class="clear-link" id="clr-q2" onclick="clearGroup('q2')">Xoá lựa chọn</button>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Câu 03</div>
+      <div class="q-label">Bạn muốn tham gia với vai trò nào?</div>
+      <div class="options row" id="opts-q3">
+        <label class="opt" onclick="selectOpt(this,'q3')"><input type="radio" name="q3"><div class="opt-dot"></div><span class="opt-text">⚽ Cầu thủ thi đấu</span></label>
+        <label class="opt" onclick="selectOpt(this,'q3')"><input type="radio" name="q3"><div class="opt-dot"></div><span class="opt-text">📣 Cổ động viên</span></label>
+        <label class="opt" onclick="selectOpt(this,'q3')"><input type="radio" name="q3"><div class="opt-dot"></div><span class="opt-text">🚫 Không tham gia</span></label>
+      </div>
+      <button type="button" class="clear-link" id="clr-q3" onclick="clearGroup('q3')">Xoá lựa chọn</button>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Câu 04</div>
+      <div class="q-label">Nếu tham gia thi đấu, bạn muốn chơi ở vị trí nào?</div>
+      <div class="options row" id="opts-q4">
+        <label class="opt" onclick="selectOpt(this,'q4')"><input type="radio" name="q4"><div class="opt-dot"></div><span class="opt-text">🔴 Tiền đạo</span></label>
+        <label class="opt" onclick="selectOpt(this,'q4')"><input type="radio" name="q4"><div class="opt-dot"></div><span class="opt-text">🟡 Tiền vệ</span></label>
+        <label class="opt" onclick="selectOpt(this,'q4')"><input type="radio" name="q4"><div class="opt-dot"></div><span class="opt-text">🔵 Hậu vệ</span></label>
+        <label class="opt" onclick="selectOpt(this,'q4')"><input type="radio" name="q4"><div class="opt-dot"></div><span class="opt-text">🟢 Thủ môn</span></label>
+      </div>
+      <button type="button" class="clear-link" id="clr-q4" onclick="clearGroup('q4')">Xoá lựa chọn</button>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Câu 05</div>
+      <div class="q-label">Theo bạn, thời gian tổ chức giải nên vào lúc nào?</div>
+      <div class="options row" id="opts-q5">
+        <label class="opt" onclick="selectOpt(this,'q5')"><input type="radio" name="q5"><div class="opt-dot"></div><span class="opt-text">🌅 Buổi sáng</span></label>
+        <label class="opt" onclick="selectOpt(this,'q5')"><input type="radio" name="q5"><div class="opt-dot"></div><span class="opt-text">☀️ Buổi chiều</span></label>
+        <label class="opt" onclick="selectOpt(this,'q5')"><input type="radio" name="q5"><div class="opt-dot"></div><span class="opt-text">🌙 Buổi tối</span></label>
+      </div>
+      <button type="button" class="clear-link" id="clr-q5" onclick="clearGroup('q5')">Xoá lựa chọn</button>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Câu 06</div>
+      <div class="q-label">Theo bạn mỗi trận đấu nên kéo dài bao lâu?</div>
+      <div class="options row" id="opts-q6">
+        <label class="opt" onclick="selectOpt(this,'q6')"><input type="radio" name="q6"><div class="opt-dot"></div><span class="opt-text">⏱ 20 phút</span></label>
+        <label class="opt" onclick="selectOpt(this,'q6')"><input type="radio" name="q6"><div class="opt-dot"></div><span class="opt-text">⏱ 30 phút</span></label>
+        <label class="opt" onclick="selectOpt(this,'q6')"><input type="radio" name="q6"><div class="opt-dot"></div><span class="opt-text">⏱ 40 phút</span></label>
+      </div>
+      <button type="button" class="clear-link" id="clr-q6" onclick="clearGroup('q6')">Xoá lựa chọn</button>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Câu 07</div>
+      <div class="q-label">Bạn thích hình thức thi đấu nào hơn?</div>
+      <div class="options" id="opts-q7">
+        <label class="opt" onclick="selectOpt(this,'q7')"><input type="radio" name="q7"><div class="opt-dot"></div><span class="opt-text">⚡ Đấu loại trực tiếp</span></label>
+        <label class="opt" onclick="selectOpt(this,'q7')"><input type="radio" name="q7"><div class="opt-dot"></div><span class="opt-text">🔄 Đấu vòng tròn</span></label>
+        <label class="opt" onclick="selectOpt(this,'q7')"><input type="radio" name="q7"><div class="opt-dot"></div><span class="opt-text">🏟️ Vòng bảng + loại trực tiếp</span></label>
+      </div>
+      <button type="button" class="clear-link" id="clr-q7" onclick="clearGroup('q7')">Xoá lựa chọn</button>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Câu 08</div>
+      <div class="q-label">Bạn có sẵn sàng đóng góp chi phí để tổ chức giải không?</div>
+      <div class="options row" id="opts-q8">
+        <label class="opt" onclick="selectOpt(this,'q8')"><input type="radio" name="q8"><div class="opt-dot"></div><span class="opt-text">✅ Có</span></label>
+        <label class="opt" onclick="selectOpt(this,'q8')"><input type="radio" name="q8"><div class="opt-dot"></div><span class="opt-text">❌ Không</span></label>
+      </div>
+      <button type="button" class="clear-link" id="clr-q8" onclick="clearGroup('q8')">Xoá lựa chọn</button>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Câu 09</div>
+      <div class="q-label">Theo bạn mức đóng góp hợp lý là bao nhiêu?</div>
+      <div class="options row" id="opts-q9">
+        <label class="opt" onclick="selectOpt(this,'q9')"><input type="radio" name="q9"><div class="opt-dot"></div><span class="opt-text">20.000đ</span></label>
+        <label class="opt" onclick="selectOpt(this,'q9')"><input type="radio" name="q9"><div class="opt-dot"></div><span class="opt-text">30.000đ</span></label>
+        <label class="opt" onclick="selectOpt(this,'q9')"><input type="radio" name="q9"><div class="opt-dot"></div><span class="opt-text">50.000đ</span></label>
+        <label class="opt" onclick="selectOpt(this,'q9')"><input type="radio" name="q9"><div class="opt-dot"></div><span class="opt-text">100.000đ</span></label>
+      </div>
+      <button type="button" class="clear-link" id="clr-q9" onclick="clearGroup('q9')">Xoá lựa chọn</button>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="btn-submit">GỬI KHẢO SÁT ⚽</button>
+      <button type="button" class="btn-clear" onclick="clearAll()">Xoá tất cả</button>
+      <p class="submit-note">🔒 Thông tin của bạn được bảo mật và chỉ dùng cho mục đích tổ chức giải đấu.</p>
+    </div>
+  </form>
+
+  <div class="success" id="successScreen">
+    <span class="success-ball">⚽</span>
+    <h2>ĐÃ GỬI THÀNH CÔNG!</h2>
+    <p>Cảm ơn bạn đã tham gia khảo sát!<br>Thông tin của bạn sẽ giúp nhóm tổ chức <strong style="color:var(--text)">Giải Bóng Đá 26/3</strong> thật đỉnh 🏆</p>
+    <button class="btn-again" onclick="submitAnother()">↩ Gửi lại từ đầu</button>
+  </div>
+
+  <div class="footer">
+    Lớp DHOT19A · Môn Kỹ Năng Làm Việc Nhóm · 2025<br>
+    Thông tin không được chia sẻ ra bên ngoài
+  </div>
+</div>
+
+<script>
+function selectOpt(el, group) {
+  document.querySelectorAll('#opts-' + group + ' .opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked = true;
+  const clr = document.getElementById('clr-' + group);
+  if (clr) clr.classList.add('show');
+}
+function clearGroup(group) {
+  document.querySelectorAll('#opts-' + group + ' .opt').forEach(o => {
+    o.classList.remove('selected');
+    o.querySelector('input').checked = false;
+  });
+  const clr = document.getElementById('clr-' + group);
+  if (clr) clr.classList.remove('show');
+}
+function clearAll() {
+  ['q2','q3','q4','q5','q6','q7','q8','q9'].forEach(g => clearGroup(g));
+  document.getElementById('q1input').value = '';
+}
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby5GYHXfLb5QJztoWeDkn_ei3rgtv4aQhF6USbpj0E5S702kOyqSW0UL_Y2MKHHcwnxvA/exec';
+
+function getSelected(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.closest('.opt').querySelector('.opt-text').textContent.trim() : '';
+}
+
+document.getElementById('mainForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const name = document.getElementById('q1input').value.trim();
+  if (!name) {
+    const inp = document.getElementById('q1input');
+    inp.focus(); inp.style.borderColor = '#FF5252';
+    setTimeout(() => inp.style.borderColor = '', 2000);
+    return;
+  }
+
+  // Hiện trạng thái đang gửi
+  const btn = document.querySelector('.btn-submit');
+  btn.textContent = 'ĐANG GỬI...';
+  btn.disabled = true;
+  btn.style.opacity = '0.7';
+
+  const payload = {
+    q1: name,
+    q2: getSelected('q2'),
+    q3: getSelected('q3'),
+    q4: getSelected('q4'),
+    q5: getSelected('q5'),
+    q6: getSelected('q6'),
+    q7: getSelected('q7'),
+    q8: getSelected('q8'),
+    q9: getSelected('q9'),
+  };
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch(err) {
+    console.log('Gửi xong (no-cors)');
+  }
+
+  // Hiện màn hình thành công
+  document.getElementById('mainForm').style.display = 'none';
+  document.getElementById('successScreen').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+function submitAnother() {
+  clearAll();
+  document.getElementById('mainForm').style.display = 'block';
+  document.getElementById('successScreen').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
